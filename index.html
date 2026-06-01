@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Insurance vs self-insurance calculator with insurer nonpayment accountability." />
+    <title>PolicyMath | Insurance vs Self-Insurance Calculator</title>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="ClaimCheck home"><span>Claim</span>Check</a>
+        <nav aria-label="Primary navigation">
+          <a href="#leaderboard">Leaderboard</a>
+          <a href="#calculator">Calculator</a>
+          <a href="#profiles">Profiles</a>
+          <a href="#coverage-map">Lines</a>
+          <a href="#methodology">Methodology</a>
+        </nav>
+      </header>
+
+      <main id="top">
+        <section class="hero">
+          <p class="kicker">Home + health insurance accountability</p>
+          <h1>Before you pay for peace of mind, check the math behind the policy.</h1>
+          <p class="lede">PolicyMath toggles across home, health, auto, flood, pet, travel, disability, long-term care, and life insurance: accountability for required policies, opt-out math where self-insurance is possible, and ruin-protection analysis where it is not.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#calculator">Run the calculator</a>
+            <a class="button secondary" href="#leaderboard">Compare insurers</a>
+          </div>
+          <p class="note">Some insurance is mandatory, some is optional, and some is only rational as catastrophe protection. PolicyMath separates expected value from effective ruin protection.</p>
+        </section>
+
+        <section class="metric-strip" aria-label="Default example">
+          <div><strong>$500</strong><span>monthly home premium</span></div>
+          <div><strong>20 yrs</strong><span>horizon</span></div>
+          <div><strong>7%</strong><span>assumed annual return</span></div>
+          <div><strong id="heroFutureValue">$263k</strong><span>invested premium value</span></div>
+        </section>
+
+        <section id="leaderboard" class="section">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Leaderboard</p>
+              <h2>Toggle insurance types. Rank insurers by payout friction, not brand trust.</h2>
+            </div>
+            <div class="filters" aria-label="Leaderboard filters">
+              <label>Market
+                <select id="marketFilter">
+                  <option value="home">Home</option>
+                  <option value="health">Health</option>
+                  <option value="auto">Auto</option>
+                  <option value="flood">Flood</option>
+                  <option value="pet">Pet</option>
+                  <option value="travel">Travel</option>
+                  <option value="disability">Disability</option>
+                  <option value="ltc">Long-term care</option>
+                  <option value="life">Life</option>
+                </select>
+              </label>
+              <label>State
+                <select id="stateFilter">
+                  <option value="US">National</option>
+                  <option value="FL">Florida</option>
+                  <option value="CA">California</option>
+                  <option value="TX">Texas</option>
+                </select>
+              </label>
+              <label>Year
+                <select id="yearFilter">
+                  <option value="2025">2025</option>
+                  <option value="2024">2024</option>
+                  <option value="2023">2023</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Insurer</th>
+                  <th>Closed without payment</th>
+                  <th>Trend</th>
+                  <th>Paid claim probability</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardRows"></tbody>
+            </table>
+          </div>
+          <p class="source-note">MVP data is seeded for product shape. Home should ingest NAIC homeowners claims fields. Health should ingest denial/prior-auth/complaint/MLR sources where available. Replace placeholders with raw imports before public claims.</p>
+        </section>
+
+        <section id="calculator" class="section calculator-grid">
+          <div class="section-head stacked">
+            <p class="kicker">Calculator</p>
+            <h2>Home vs health: what are you really buying?</h2>
+            <p>Each mode uses the relevant average claim/spend exposure for EV, then separates that from effective ruin protection: catastrophic loss × payout probability × coverage share.</p>
+          </div>
+
+          <div class="toggle-row" role="tablist" aria-label="Calculator market">
+            <button class="toggle active" type="button" data-market="home">Home</button>
+            <button class="toggle" type="button" data-market="health">Health</button>
+            <button class="toggle" type="button" data-market="auto">Auto</button>
+            <button class="toggle" type="button" data-market="flood">Flood</button>
+            <button class="toggle" type="button" data-market="pet">Pet</button>
+            <button class="toggle" type="button" data-market="travel">Travel</button>
+            <button class="toggle" type="button" data-market="disability">Disability</button>
+            <button class="toggle" type="button" data-market="ltc">LTC</button>
+            <button class="toggle" type="button" data-market="life">Life</button>
+          </div>
+
+          <form class="panel inputs" id="calcForm">
+            <label><span id="premiumLabel">Monthly premium</span>
+              <input id="premium" type="number" min="0" step="25" value="500" />
+            </label>
+            <label><span id="deductibleLabel">Deductible</span>
+              <input id="deductible" type="number" min="0" step="500" value="5000" />
+            </label>
+            <label><span id="assetLabel">Average covered claim size</span>
+              <input id="homeValue" type="number" min="0" step="1000" value="25000" />
+            </label>
+            <label>State
+              <select id="calcState">
+                <option value="US">National</option>
+                <option value="FL">Florida</option>
+                <option value="CA">California</option>
+                <option value="TX">Texas</option>
+              </select>
+            </label>
+            <label>Insurer
+              <select id="insurer"></select>
+            </label>
+            <label>Investment return, annual
+              <input id="returnRate" type="number" min="0" max="20" step="0.25" value="7" />
+            </label>
+            <label><span id="claimLabel">Claim probability, annual</span>
+              <input id="claimProbability" type="number" min="0" max="100" step="0.25" value="5" />
+            </label>
+            <label>Years
+              <input id="years" type="number" min="1" max="50" step="1" value="20" />
+            </label>
+            <label><span id="catastropheLabel">Catastrophic loss scenario</span>
+              <input id="catastrophicLoss" type="number" min="0" step="5000" value="300000" />
+            </label>
+            <label>Coverage share after deductible/OOP max
+              <input id="coverageShare" type="number" min="0" max="100" step="1" value="90" />
+            </label>
+          </form>
+
+          <div class="panel results" aria-live="polite">
+            <div class="result-main">
+              <span>If you invested premiums instead</span>
+              <strong id="futureValue">$0</strong>
+              <small>before tax, inflation, volatility, and reserve liquidity assumptions</small>
+            </div>
+            <div class="ev-chart-block">
+              <div class="chart-title-row">
+                <div>
+                  <h3>Expected value vs ruin protection</h3>
+                  <p>Invested premiums, normal expected payout, and catastrophic protection after payout friction.</p>
+                </div>
+                <div class="legend" aria-label="Chart legend">
+                  <span><i class="legend-invest"></i>Invested premiums</span>
+                  <span><i class="legend-claim"></i>Expected paid claims</span>
+                  <span><i class="legend-shield"></i>Effective ruin protection</span>
+                </div>
+              </div>
+              <svg id="evChart" viewBox="0 0 680 280" role="img" aria-label="Expected payout versus invested premium chart"></svg>
+              <div class="chart-explainer" id="chartExplainer">
+                <h4>How to read this chart</h4>
+                <ul>
+                  <li><strong>Green</strong> is your self-insurance fund if premiums were invested instead.</li>
+                  <li><strong>Orange</strong> is normal expected insurer payout over time.</li>
+                  <li><strong>Blue</strong> is not full ruin protection. It is <code>effective ruin protection = catastrophic loss × payout probability × coverage share</code>, with deductible/OOP exposure reflected in the calculator inputs.</li>
+                </ul>
+                <p class="formula"><strong>Formula:</strong> effective ruin protection = catastrophic loss × payout probability × coverage share.</p>
+                <p id="crossoverText">When green crosses blue, your invested reserve is larger than the insurer-adjusted catastrophe shield under these assumptions. Before that crossover, you are still relying on the policy for ruin protection.</p>
+              </div>
+            </div>
+            <div class="result-list">
+              <div><span>Total premiums paid</span><strong id="premiumsPaid">$0</strong></div>
+              <div><span>Insurer paid-claim probability</span><strong id="paidProbability">0%</strong></div>
+              <div><span>Break-even expected paid claim value</span><strong id="breakEven">$0</strong></div>
+              <div><span>Insurance wins if annual gross loss/spend exceeds</span><strong id="grossLossNeeded">$0</strong></div>
+              <div><span>Effective ruin protection after payout friction</span><strong id="ruinProtection">$0</strong></div>
+            </div>
+            <p class="interpretation" id="interpretation"></p>
+          </div>
+        </section>
+
+        <section id="profiles" class="section">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Insurer profiles</p>
+              <h2>Every insurer gets a receipt.</h2>
+            </div>
+          </div>
+          <div class="profile-grid" id="profileGrid"></div>
+        </section>
+
+
+        <section id="coverage-map" class="section">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Coverage map</p>
+              <h2>The same math works across insurance lines.</h2>
+              <p>PolicyMath is designed around one reusable model: payout friction, expected paid value, invested premiums, and effective ruin protection.</p>
+            </div>
+          </div>
+          <div class="coverage-grid">
+            <article><strong>Homeowners</strong><span>Required-policy accountability, claims closed without payment, catastrophe shield.</span></article>
+            <article><strong>Health</strong><span>Opt-out EV, denial friction, negotiated-rate value, out-of-pocket max protection.</span></article>
+            <article><strong>Auto</strong><span>Collision/liability payout friction, premium reserve math, accident-tail exposure.</span></article>
+            <article><strong>Flood</strong><span>Catastrophic property-loss protection, state/zone exposure, payout reliability.</span></article>
+            <article><strong>Pet</strong><span>Premiums vs expected vet reimbursements, denial friction, emergency-care shield.</span></article>
+            <article><strong>Travel</strong><span>Trip cancellation/interruption payout friction, emergency-medical tail protection.</span></article>
+            <article><strong>Disability</strong><span>Income-replacement claims, approval friction, ruin protection against lost earnings.</span></article>
+            <article><strong>Long-term care</strong><span>High-cost care tail risk, benefit triggers, claims paid vs contested.</span></article>
+            <article><strong>Life</strong><span>Death-benefit reliability, lapse/claim friction, family ruin protection.</span></article>
+          </div>
+        </section>
+
+        <section id="methodology" class="section methodology">
+          <p class="kicker">Methodology</p>
+          <h2>Use specific rates or critics will be right to dismiss it.</h2>
+          <div class="method-grid">
+            <article>
+              <h3>Home fields to pull</h3>
+              <ul>
+                <li>Claims closed with payment</li>
+                <li>Claims closed without payment</li>
+                <li>Company, NAIC code, state, and year</li>
+                <li>Complaint ratio, when available</li>
+              </ul>
+            </article>
+            <article>
+              <h3>Health fields to pull</h3>
+              <p>Denial rates where reported, prior authorization rates, appeal overturn rates, complaint ratios, medical loss ratio, premiums, deductibles, coinsurance, out-of-pocket max, and HSA eligibility.</p>
+            </article>
+            <article>
+              <h3>Disclaimer</h3>
+              <p>Effective ruin protection means <code>catastrophic loss × payout probability × coverage share</code>. It is not guaranteed payment, and it is not the full size of the catastrophe. Home: closed without payment does not prove bad faith. Health: negative expected value can still be rational if the policy buys negotiated rates, tax advantages, and catastrophic protection.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
