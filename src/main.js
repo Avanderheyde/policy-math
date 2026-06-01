@@ -21,6 +21,7 @@ const datasets = {
     defaultClaimProbability: 5,
     defaultCatastrophicLoss: 250000,
     defaultCoverageShare: 85,
+    defaultYears: 10,
     assetLabel: 'Average covered claim size',
     claimLabel: 'Claim probability, annual',
     catastropheLabel: 'Catastrophic property loss scenario',
@@ -44,6 +45,7 @@ const datasets = {
     defaultClaimProbability: 68,
     defaultCatastrophicLoss: 300000,
     defaultCoverageShare: 90,
+    defaultYears: 5,
     assetLabel: 'Annual expected medical spend',
     claimLabel: 'Chance you use meaningful care, annual',
     catastropheLabel: 'Catastrophic medical bill scenario',
@@ -58,43 +60,43 @@ const datasets = {
   },
   auto: {
     title: 'Auto', names: ['State Farm', 'GEICO', 'Progressive', 'Allstate', 'USAA'], label: 'claims closed without payment', paidLabel: 'Paid-claim probability',
-    defaultPremium: 180, defaultDeductible: 1000, defaultAsset: 9000, defaultClaimProbability: 8, defaultCatastrophicLoss: 85000, defaultCoverageShare: 80,
+    defaultPremium: 180, defaultDeductible: 1000, defaultAsset: 9000, defaultClaimProbability: 8, defaultCatastrophicLoss: 85000, defaultCoverageShare: 80, defaultYears: 8,
     assetLabel: 'Average covered accident claim', claimLabel: 'Accident claim probability, annual', catastropheLabel: 'Catastrophic accident liability scenario',
     interpretation: 'Auto is partly mandatory and partly optional. Liability is ruin protection; collision/comprehensive is repair-cost transfer.', rates: mkRates(28), complaints: { 'State Farm': .86, GEICO: 1.04, Progressive: .98, Allstate: 1.18, USAA: .74 }
   },
   flood: {
     title: 'Flood', names: ['NFIP', 'Neptune Flood', 'Assurant', 'Zurich', 'Aon Edge'], label: 'claims closed without payment', paidLabel: 'Paid-claim probability',
-    defaultPremium: 95, defaultDeductible: 2000, defaultAsset: 45000, defaultClaimProbability: 2.5, defaultCatastrophicLoss: 180000, defaultCoverageShare: 75,
+    defaultPremium: 95, defaultDeductible: 2000, defaultAsset: 45000, defaultClaimProbability: 2.5, defaultCatastrophicLoss: 180000, defaultCoverageShare: 75, defaultYears: 10,
     assetLabel: 'Average covered flood claim', claimLabel: 'Flood claim probability, annual', catastropheLabel: 'Catastrophic flood loss scenario',
     interpretation: 'Flood is tail-risk heavy. The expected payout line can look small until one severe event dominates the decision.', rates: mkRates(34), complaints: { NFIP: .92, 'Neptune Flood': .88, Assurant: 1.11, Zurich: .97, 'Aon Edge': 1.03 }
   },
   pet: {
     title: 'Pet', names: ['Trupanion', 'Nationwide Pet', 'Healthy Paws', 'Embrace', 'Pets Best'], label: 'claims denied or unpaid', paidLabel: 'Expected payout probability',
-    defaultPremium: 65, defaultDeductible: 500, defaultAsset: 2200, defaultClaimProbability: 32, defaultCatastrophicLoss: 12000, defaultCoverageShare: 80,
+    defaultPremium: 65, defaultDeductible: 500, defaultAsset: 2200, defaultClaimProbability: 32, defaultCatastrophicLoss: 12000, defaultCoverageShare: 80, defaultYears: 3,
     assetLabel: 'Annual expected vet spend', claimLabel: 'Vet claim probability, annual', catastropheLabel: 'Emergency vet bill scenario',
     interpretation: 'Pet insurance is a clean self-insure comparison because most people can choose to opt out and build a reserve.', rates: mkRates(21), complaints: { Trupanion: .95, 'Nationwide Pet': 1.22, 'Healthy Paws': .86, Embrace: .91, 'Pets Best': 1.04 }
   },
   travel: {
     title: 'Travel', names: ['Allianz Travel', 'AIG Travel Guard', 'Generali', 'Berkshire Travel', 'World Nomads'], label: 'claims denied or unpaid', paidLabel: 'Expected payout probability',
-    defaultPremium: 55, defaultDeductible: 0, defaultAsset: 3500, defaultClaimProbability: 12, defaultCatastrophicLoss: 50000, defaultCoverageShare: 70,
+    defaultPremium: 55, defaultDeductible: 0, defaultAsset: 3500, defaultClaimProbability: 12, defaultCatastrophicLoss: 50000, defaultCoverageShare: 70, defaultYears: 1,
     assetLabel: 'Average trip loss exposure', claimLabel: 'Trip claim probability', catastropheLabel: 'Emergency travel loss scenario',
     interpretation: 'Travel insurance is mostly event-specific. The key question is whether medical evacuation and interruption risk justify the premium.', rates: mkRates(30), complaints: { 'Allianz Travel': .94, 'AIG Travel Guard': 1.08, Generali: 1.02, 'Berkshire Travel': .89, 'World Nomads': 1.18 }
   },
   disability: {
     title: 'Disability', names: ['Unum', 'MetLife', 'The Hartford', 'Guardian', 'Mutual of Omaha'], label: 'claims denied or unpaid', paidLabel: 'Expected payout probability',
-    defaultPremium: 120, defaultDeductible: 0, defaultAsset: 42000, defaultClaimProbability: 3, defaultCatastrophicLoss: 500000, defaultCoverageShare: 60,
+    defaultPremium: 120, defaultDeductible: 0, defaultAsset: 42000, defaultClaimProbability: 3, defaultCatastrophicLoss: 500000, defaultCoverageShare: 60, defaultYears: 25,
     assetLabel: 'Annual income benefit at risk', claimLabel: 'Disability claim probability, annual', catastropheLabel: 'Lost earnings catastrophe scenario',
     interpretation: 'Disability is mostly income-ruin protection. Expected value understates the purpose because one valid claim can protect years of earnings.', rates: mkRates(18), complaints: { Unum: 1.2, MetLife: .96, 'The Hartford': .91, Guardian: .82, 'Mutual of Omaha': .89 }
   },
   ltc: {
     title: 'Long-term care', names: ['Genworth', 'Mutual of Omaha', 'New York Life', 'Northwestern Mutual', 'John Hancock'], label: 'claims denied or unpaid', paidLabel: 'Expected payout probability',
-    defaultPremium: 240, defaultDeductible: 0, defaultAsset: 90000, defaultClaimProbability: 2, defaultCatastrophicLoss: 350000, defaultCoverageShare: 70,
+    defaultPremium: 240, defaultDeductible: 0, defaultAsset: 90000, defaultClaimProbability: 2, defaultCatastrophicLoss: 350000, defaultCoverageShare: 70, defaultYears: 20,
     assetLabel: 'Annual care cost exposure', claimLabel: 'LTC claim probability, annual', catastropheLabel: 'Long-term care cost scenario',
     interpretation: 'Long-term care insurance protects against a slow-moving ruin scenario: years of care costs rather than one sudden bill.', rates: mkRates(16), complaints: { Genworth: 1.35, 'Mutual of Omaha': .9, 'New York Life': .72, 'Northwestern Mutual': .7, 'John Hancock': 1.1 }
   },
   life: {
     title: 'Life', names: ['Northwestern Mutual', 'New York Life', 'MassMutual', 'Prudential', 'MetLife'], label: 'claims denied, delayed, or disputed', paidLabel: 'Benefit reliability probability',
-    defaultPremium: 75, defaultDeductible: 0, defaultAsset: 500000, defaultClaimProbability: .2, defaultCatastrophicLoss: 500000, defaultCoverageShare: 100,
+    defaultPremium: 75, defaultDeductible: 0, defaultAsset: 500000, defaultClaimProbability: .2, defaultCatastrophicLoss: 500000, defaultCoverageShare: 100, defaultYears: 30,
     assetLabel: 'Death benefit amount', claimLabel: 'Mortality claim probability, annual', catastropheLabel: 'Family support need',
     interpretation: 'Life insurance is not a routine-claims product. The chart is about family ruin protection versus investing premiums.', rates: mkRates(5), complaints: { 'Northwestern Mutual': .62, 'New York Life': .66, MassMutual: .7, Prudential: .95, MetLife: 1.02 }
   }
@@ -176,6 +178,7 @@ function applyMarketDefaults(resetValues = false) {
     $('claimProbability').value = d.defaultClaimProbability
     $('catastrophicLoss').value = d.defaultCatastrophicLoss
     $('coverageShare').value = d.defaultCoverageShare
+    $('years').value = d.defaultYears
   }
   $('catastropheLabel').textContent = d.catastropheLabel
   document.querySelectorAll('.toggle').forEach(btn => btn.classList.toggle('active', btn.dataset.market === activeMarket))
